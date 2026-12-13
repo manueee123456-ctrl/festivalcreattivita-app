@@ -60,9 +60,20 @@ html[data-theme="dark"] .topbar .brand { color: var(--crema); }
 .topbar .brand small { display: block; font-family: "Nunito", system-ui, sans-serif; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--turchese-700); }
 html[data-theme="dark"] .topbar .brand small { color: var(--cielo); }
 .badge-demo {
-  margin-left: auto; background: var(--sole); color: var(--inchiostro);
+  background: var(--sole); color: var(--inchiostro);
   font-weight: 800; font-size: 0.72rem; padding: 6px 10px; border-radius: 999px;
 }
+/* Pulsante musica accendi/spegni: topbar di ogni schermata, target 44px,
+   nessuna animazione infinita. */
+.music-toggle {
+  margin-left: auto; min-height: 44px; min-width: 44px;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 999px; border: 2px solid var(--border);
+  background: var(--surface-2); color: var(--text);
+  font-weight: 800; font-size: 0.9rem; cursor: pointer;
+}
+.music-toggle.on { background: var(--corallo-700, #b4432a); border-color: transparent; color: #fff; }
+@media (max-width: 420px) { .music-toggle .music-label { display: none; } }
 .hero {
   background: var(--mare); color: var(--crema);
   border-radius: 26px; padding: 24px 20px; margin: 6px 0 18px;
