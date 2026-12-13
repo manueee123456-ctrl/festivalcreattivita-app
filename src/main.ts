@@ -71,6 +71,65 @@ const filters = { giorno: "", categoria: "Tutte", query: "" };
 const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) throw new Error("Elemento #app mancante");
 
+/**
+ * Musica del festival: stessa playlist del sito, pulsante accendi/spegni
+ * nella topbar di ogni schermata (richiesta Manuel 2026-12-13). L'oggetto
+ * Audio vive fuori dal DOM renderizzato: cambiando vista la musica non si
+ * interrompe. Nessun autoplay: parte solo al tocco dell'utente.
+ * Traccia piano unificata: "Classical vibes 2" di Grigoriy Nuzhny.
+ * Gli mp3 sono nel bundle (public/audio/), quindi funziona anche offline.
+ */
+const MUSIC_TRACKS = [
+  { titolo: "Feeling Happy", autore: "Ahjay Stelino", file: "./audio/feeling-happy-ahjay-stelino.mp3", durata: "2:28" },
+  { titolo: "Let's Play Africa", autore: "Michael Ramir C.", file: "./audio/lets-play-africa-michael-ramir.mp3", durata: "1:54" },
+  { titolo: "One More Dance", autore: "Arulo", file: "./audio/one-more-dance-arulo.mp3", durata: "1:40" },
+  { titolo: "Classical vibes 2", autore: "Grigoriy Nuzhny", file: "./audio/classical-vibes-2-grigoriy-nuzhny.mp3", durata: "1:53" },
+] as const;
+
+const musicAudio = new Audio();
+musicAudio.preload = "none";
+musicAudio.volume = 0.7;
+let musicIndex = 0;
+let musicPlaying = false;
+let musicError = false;
+
+function playMusicTrack(index: number): void {
+  musicIndex = ((index % MUSIC_TRACKS.length) + MUSIC_TRACKS.length) % MUSIC_TRACKS.length;
+  const track = MUSIC_TRACKS[musicIndex];
+  if (!musicAudio.src.endsWith(track.file.replace("./", "/"))) {
+    musicAudio.src = track.file;
+  }
+  musicError = false;
+  void musicAudio
+    .play()
+    .then(() => {
+      musicPlaying = true;
+      render();
+    })
+    .catch(() => {
+      musicPlaying = false;
+      musicError = true;
+      render();
+    });
+}
+
+function toggleMusic(): void {
+  if (musicPlaying) {
+    musicAudio.pause();
+    musicPlaying = false;
+    render();
+  } else {
+    playMusicTrack(musicIndex);
+  }
+}
+
+musicAudio.addEventListener("ended", () => playMusicTrack(musicIndex + 1));
+musicAudio.addEventListener("error", () => {
+  musicPlaying = false;
+  musicError = true;
+  render();
+});
+
 function applySettings(): void {
   document.documentElement.dataset.theme = settings.dark ? "dark" : "light";
   document.documentElement.dataset.anim = settings.anim ? "on" : "off";
@@ -282,6 +341,9 @@ function altroView(): string {
         <button class="btn ${settings.dark ? "" : "ghost"}" data-action="toggle-dark" aria-pressed="${settings.dark}">${settings.dark ? "Attivo" : "Disattivo"}</button></div>
       <div class="switch-row"><span><strong>Animazioni</strong><br /><span class="meta">Movimenti brevi e leggeri. Rispettiamo anche l'impostazione di sistema.</span></span>
         <button class="btn ${settings.anim ? "" : "ghost"}" data-action="toggle-anim" aria-pressed="${settings.anim}">${settings.anim ? "Attive" : "Spente"}</button></div>
+      <div class="switch-row"><span><strong>Musica del festival</strong><br /><span class="meta">${musicError ? "Non disponibile al momento." : musicPlaying ? `Accesa: ${esc(MUSIC_TRACKS[musicIndex].titolo)} di ${esc(MUSIC_TRACKS[musicIndex].autore)}.` : "Spenta. Il pulsante Musica in alto la accende da ogni schermata."}</span></span>
+        <button class="btn ${musicPlaying ? "" : "ghost"}" data-action="toggle-music" aria-pressed="${musicPlaying}">${musicPlaying ? "Spegni" : "Accendi"}</button></div>
+      <p class="meta">Crediti musicali: ${MUSIC_TRACKS.map((t) => `“${esc(t.titolo)}” — ${esc(t.autore)} (${t.durata})`).join(" · ")}. Da Mixkit, licenza gratuita anche commerciale.</p>
       <div class="switch-row"><span><strong>Modalità dati</strong><br /><span class="meta">${IS_DEMO_MODE ? "Demo offline: nessun dato lascia il dispositivo." : "Collegata alle API del sito, con fallback offline."}</span></span>
         <span class="chip sole">${IS_DEMO_MODE ? "Demo" : "Online"}</span></div>
       <div class="switch-row"><span><strong>Piattaforma</strong><br /><span class="meta">${esc(Capacitor.getPlatform())}</span></span>
@@ -316,6 +378,11 @@ function render(): void {
       <header class="topbar">
         <img src="./icons/icon-192.png" alt="Logo Festival Creattività" />
         <div class="brand">Festival Creattività<small>Didattica Creativa</small></div>
+        <button class="music-toggle ${musicPlaying ? "on" : ""}" data-action="toggle-music" aria-pressed="${musicPlaying}"
+          aria-label="${musicPlaying ? "Spegni la musica del festival" : "Accendi la musica del festival"}"
+          title="${musicError ? "Musica non disponibile al momento" : musicPlaying ? `Musica accesa: ${esc(MUSIC_TRACKS[musicIndex].titolo)}` : "Musica spenta: tocca per accendere"}">
+          <span aria-hidden="true">♪</span><span class="music-label">Musica</span><span aria-hidden="true">${musicPlaying ? "❚❚" : "▶"}</span>
+        </button>
         ${IS_DEMO_MODE ? `<span class="badge-demo">DEMO</span>` : ""}
       </header>
       <main>${body}</main>
@@ -377,6 +444,8 @@ function bindEvents(): void {
         bookings = result.bookings;
         persistBookingsAndSeats();
         render();
+      } else if (action === "toggle-music") {
+        toggleMusic();
       } else if (action === "toggle-dark") {
         settings = { ...settings, dark: !settings.dark };
         render();

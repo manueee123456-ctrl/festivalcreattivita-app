@@ -43,6 +43,15 @@ Tab bar app-first con 5 sezioni:
 - **Altro**: diario del festival, checklist valigia, sponsor e
   collaborazioni (16 nomi, allineati al sito), impostazioni tema
   scuro e animazioni (rispettano anche `prefers-reduced-motion`).
+- **Musica**: pulsante "Musica" accendi/spegni nella topbar di ogni
+  schermata (richiesta Manuel 2026-12-13), stessa playlist del sito:
+  "Feeling Happy", "Let's Play Africa", "One More Dance" e la traccia
+  piano unificata "Classical vibes 2" di Grigoriy Nuzhny. Gli mp3 sono
+  nel bundle (`public/audio/`), quindi funziona anche offline; nessun
+  autoplay, cambiando schermata la musica non si interrompe, a fine
+  traccia passa alla successiva. Crediti musicali in Altro →
+  Impostazioni. Nota: gli mp3 sono binari, su GitHub vanno caricati da
+  web o rigenerati, il push snapshot accetta solo testo.
 
 ## Dati: demo offline e API del sito
 
