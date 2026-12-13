@@ -1,0 +1,13 @@
+{
+	"appId": "it.festivalcreattivita.app",
+	"appName": "Festival Creattività",
+	"webDir": "dist",
+	"backgroundColor": "#FFF8E7",
+	"android": {
+		"allowMixedContent": false
+	},
+	"ios": {
+		"contentInset": "always"
+	},
+	"packageClassList": []
+}
