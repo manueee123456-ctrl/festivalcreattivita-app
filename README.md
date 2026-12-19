@@ -1,190 +1,204 @@
-# App Festival Creattività — Android, iOS, desktop EXE
+# App Festival Creattività — Android, iOS, Windows, Linux, macOS
 
 App del **Festival Creattività – Didattica Creativa** (Miramare, Rimini,
 2–4 settembre 2027), per ragazzi 10–14 anni e famiglie.
-Design app-first, leggermente diverso dal sito ma riconoscibile:
-stessa palette mediterranea (sole `#FFC53D`, corallo `#FF6B4A`,
-mare `#0B4F6C`, turchese `#14919B`, sabbia `#F2E7D5`, crema `#FFF8E7`,
-inchiostro `#123240`), niente arcobaleno, niente blu/grigio.
-Icona app ufficiale: faccia astratta **FDC** (versioni monocromatiche
-bianca su mare / nera su bianco e icona quadrata a colori).
-Il logo orizzontale sito/manifesti non è usato come icona app.
+**Identica al sito aggiornato il 19 dicembre 2026 sera** (direzione Manuel:
+niente più app "leggermente diversa"): stesso manifesto sul lungomare,
+stessi colori "di prima" **70/20/10** (70% chiari crema/sabbia/cielo
+chiaro/bianco, 20% mare/inchiostro soprattutto testo, 10% accenti saturi
+in tessere/chip/CTA; fondo scuro pieno solo Cinema-notte e footer),
+mosaico FDC con tessera corallo ruotata, percorso scuola → parco → mare,
+tipografia poster Anton + Archivo (self-hosted, licenza OFL in
+`public/fonts/`), niente arcobaleno, niente emoji-icone, niente foto AI.
+Icona app ufficiale: faccia astratta **FDC** (mono bianca su mare / nera
+su bianco e icona quadrata a colori); logo orizzontale FDC in header/hero
+come nel sito.
 
-## Architettura scelta
+## Architettura
 
 Una sola base condivisa **TypeScript + Vite**, senza framework UI pesanti:
 
-- **Android e iOS**: [Capacitor](https://capacitorjs.com) 9.2
-  (`android/`, `ios/`), appId/bundleId `it.festivalcreattivita.app`.
-- **Desktop Windows/Linux**: Electron, stessa build web in `dist/`,
-  eseguibile portatile in `release/` (vedi sotto).
+- **Android e iOS**: Capacitor 9.2 (`android/`, `ios/`),
+  appId/bundleId `it.festivalcreattivita.app`, versione 0.2.0.
+- **Desktop Windows/Linux/macOS**: Electron, stessa build web in `dist/`,
+  pacchetti portatili in `release/` (zip).
 - **Anteprima web/PWA**: la stessa `dist/` con manifest e icone.
+- Navigazione con hash (`#/laboratori`, `#/privacy`, …): schermata
+  sconosciuta = **404 curata** identica al sito (tessera corallo, link
+  home/laboratori/mappa/prenota).
 
-Perché Capacitor e non React Native/Flutter: riusa competenze e API del
-sito Next.js, un solo codice per tre piattaforme, build web verificabile
-ovunque; Flutter e Android SDK non sono presenti in questa VM e iOS
-richiede comunque un Mac per compilare e firmare.
+## Schermate (parità sito, mobile = desktop)
 
-## Schermate
+Nessuna scritta nascosta su mobile: etichetta "Musica" sempre visibile,
+menu mobile con gli stessi link della nav desktop, footer completo con
+gli stessi link e target ≥44px su entrambe le larghezze.
 
-Tab bar app-first con 5 sezioni:
+- **Home**: hero poster "Imparare facendo. Creare insieme.", mosaico FDC,
+  banda dati sabbia (quando/dove/gratuito/per chi), manifesto chiaro,
+  statistiche, aree (card bianche, bordo colore, chip icona), programma
+  indice-orario con tasto Prenota per laboratorio, momenti speciali
+  (Cinema notte scura / Flash Mob sabbia-sole), percorso scuola→mare su
+  cielo chiaro, bacheca annunci, musica, diario/valigia/backstage,
+  sponsor con **14 loghi veri** (data URI in `src/sponsor-logos-data.ts`,
+  come nel sito) + 2 patrocini senza logo, nomi sempre visibili,
+  organizzatori, footer mare pieno con Privacy/Cookie/Preferenze.
+- **Laboratori**: indice-orario per capitoli-giorno (2/3/4 settembre
+  2027), filtri ricerca/giorno a tessere/area. **Niente sezione
+  prenotazione separata**: ogni laboratorio ha il suo tasto **Prenota**
+  che apre il **popup** con caratteristiche (giorno, orario, luogo, area,
+  posti rimasti), descrizione e campi partecipante: nome, cognome,
+  **età 10–14 da menù**, info in più opzionali (max 500, avviso dati
+  salute), **max 3 partecipanti**, posti che calano, codice `CR-XXXXXX`
+  e QR. Posti esauriti: stesso popup in modalità **lista d'attesa**.
+- **Popup Login/Registrazione**: account del **genitore/responsabile**
+  (dichiarazione obbligatoria, consenso privacy), registrazione con
+  **OTP email 6 cifre**, login, password dimenticata e reset con codice,
+  reinvio codice. Dal tasto Prenota senza login: popup guida che non
+  perde il laboratorio; **dopo login/registrazione il popup Prenota si
+  riapre da solo** sullo stesso laboratorio.
+- **Prenotazioni**: elenco con codice e QR, annullamento che libera i
+  posti (mai sopra la capienza), lista d'attesa separata.
+- **Mappa**: percorso Metromare → scuola (~7 min) → parco (~7) → Parco
+  del Mare (~15) → Rimini Terme (~17), luoghi con indicazioni testuali
+  sempre visibili; link OpenStreetMap solo con consenso "Funzionalità".
+- **Altro**: diario (export .txt), valigia per categoria, annunci,
+  sponsor, backstage, FAQ, impostazioni tema scuro/animazioni/musica,
+  account, Privacy/Cookie/Preferenze.
+- **Privacy + Cookie**: schermate collegate tra loro, da footer, banner
+  e registrazione; chiudibili tornando indietro; leggibili su mobile.
+  I dati legali mancanti sono placeholder onesti `[Da completare: …]`
+  (titolare, email privacy, DPO/ruoli, regioni/DPA Netlify-Turso-Brevo,
+  conservazione, accessi allergie, foto/video): **non inventarli**.
+- **Banner cookie Garante 10/06/2021**: X in alto a destra = rifiuto,
+  **Accetta/Rifiuta/Personalizza pari livello e peso grafico** (anche
+  mobile), scelta granulare tutta spenta di default (tecnici sempre
+  attivi dichiarati, funzionalità mappa opt-in), scelta ricordata
+  **6 mesi** (`creattivita_consenso_v1`, stessa chiave del sito),
+  "Preferenze cookie" nel footer di ogni schermata, niente scroll-consent,
+  niente cookie wall, niente analytics/profilazione, nessuna terza parte
+  prima del consenso (font e musica self-hosted/nel bundle).
+- **Bottoni animati quasi tutti**: transizione 140ms, pressione
+  `scale(0.97)`, hover solo con puntatore fine, ombre offset da poster;
+  reveal scroll transform/opacity, contenuto visibile senza JS,
+  `prefers-reduced-motion` e interruttore animazioni rispettati.
+- **Musica**: pulsante Musica on/off in header su ogni schermata, label
+  sempre visibile, **nessun autoplay**, continua cambiando schermata.
+  Traccia piano unificata per prima: **"Classical vibes 2" di Grigoriy
+  Nuzhny**, poi Feeling Happy / Let's Play Africa / One More Dance
+  (Mixkit). Mp3 nel bundle (`public/audio/`), funziona offline.
 
-- **Home**: hero festival, primi appuntamenti, luoghi.
-- **Laboratori**: ricerca, filtri per giorno (2/3/4 settembre 2027) e
-  categoria, dettaglio con "valigia" cosa portare.
-- **Prenotazione**: da 1 a 3 partecipanti, nome, cognome, **età 10–14
-  da menù**, info extra opzionali (max 500 caratteri). In demo locale
-  decrementa i posti, genera codice `CR-XXXXXX` e QR, annullamento che
-  libera i posti. Dati salvati solo sul dispositivo (`localStorage`).
-- **Prenotazioni**: elenco con codice e QR da mostrare all'ingresso.
-- **Mappa**: Scuola Di Duccio, Parco Spina Verde, Parco del Mare,
-  Spiaggia di Rimini Terme, indicazioni Metromare Miramare Station,
-  link OpenStreetMap.
-- **Altro**: diario del festival, checklist valigia, sponsor e
-  collaborazioni (16 nomi, allineati al sito), impostazioni tema
-  scuro e animazioni (rispettano anche `prefers-reduced-motion`).
-- **Musica**: pulsante "Musica" accendi/spegni nella topbar di ogni
-  schermata (richiesta Manuel 2026-12-13), stessa playlist del sito:
-  "Feeling Happy", "Let's Play Africa", "One More Dance" e la traccia
-  piano unificata "Classical vibes 2" di Grigoriy Nuzhny. Gli mp3 sono
-  nel bundle (`public/audio/`), quindi funziona anche offline; nessun
-  autoplay, cambiando schermata la musica non si interrompe, a fine
-  traccia passa alla successiva. Crediti musicali in Altro →
-  Impostazioni. Nota: gli mp3 sono binari, su GitHub vanno caricati da
-  web o rigenerati, il push snapshot accetta solo testo.
+## Dati: demo offline dichiarata e API del sito
 
-## Dati: demo offline e API del sito
+Il sito live è bloccato (crediti Netlify esauriti, variabili env
+mancanti, deploy saltato, sito pubblico 404), quindi l'app è
+**offline-first con demo dichiarata in UI** (badge DEMO, avvisi nei popup):
 
-Il sito live è bloccato (crediti Netlify esauriti, 5 variabili env
-mancanti), quindi l'app nasce **offline-first**:
-
-- `VITE_API_BASE_URL` vuoto (default, vedi `.env.example`): modalità
-  demo con i 12 laboratori di esempio 2027 allineati al seed del sito,
-  prenotazioni solo locali, badge "DEMO" visibile in app.
-- `VITE_API_BASE_URL=https://festivalcreattivita.netlify.app` (quando
-  il sito sarà live): l'app legge `GET /api/workshops` del sito e, se
-  la rete non risponde, ricade sui dati demo dichiarandolo in UI.
-- Le **prenotazioni reali** richiedono l'autenticazione del sito
-  (OTP via email): quel flusso va collegato in una fase successiva.
-  Nell'app non ci sono credenziali né segreti.
+- `VITE_API_BASE_URL` vuoto (default, vedi `.env.example`): laboratori
+  di esempio 2027 allineati al seed del sito; account genitore demo solo
+  sul dispositivo (password solo come hash locale non crittografico,
+  mai in chiaro; **nessuna email inviata**: il codice OTP demo è mostrato
+  in app); prenotazioni/posti/lista d'attesa solo locali.
+- `VITE_API_BASE_URL=https://festivalcreattivita.netlify.app` (quando il
+  sito sarà live): stesse API del sito — `GET /api/workshops`,
+  `POST /api/auth/login|register-request|register-verify|forgot-password|
+  reset-password|logout`, `GET /api/auth/me`, `POST /api/bookings`,
+  `POST /api/waitlist` — con cookie di sessione. Se la rete non risponde,
+  fallback demo dichiarato; login/prenotazioni reali non vengono mai finti.
+- Nell'app non ci sono credenziali né segreti.
 
 ## Comandi
 
 ```bash
 npm install
-npm run dev          # anteprima web in sviluppo
-npm test             # test logica prenotazioni/filtri (node:test)
-npm run typecheck    # tsc --noEmit
-npm run build        # build produzione in dist/
-npm run icons        # rigenera icone/splash dal marchio FDC
-npm run cap:sync     # build + copia in android/ e ios/
-```
-
-## Android
-
-Progetto nativo in `android/` (Capacitor, minSdk 26, target/compile
-Sdk 37, permesso solo `INTERNET`, icone mipmap + adaptive icon FDC,
-splash crema con marchio).
-
-In questa VM **non ci sono Java né Android SDK**, quindi l'APK non è
-stato compilato qui. Per compilarlo:
-
-1. Installare Android Studio (include JDK e SDK) su un computer.
-2. `npm install && npm run cap:sync`
-3. `npm run android:open` e da Android Studio: Run su emulatore o
-   telefono, oppure Build > Generate Signed App Bundle per il Play Store.
-4. Firma Play Store: serve un keystore personale di Manuel, da custodire
-   fuori dal repository. Senza firma si ottiene solo l'APK debug.
-
-## iOS
-
-Progetto nativo in `ios/` (Xcode, deployment target iOS 16,
-bundleId `it.festivalcreattivita.app`, AppIcon 1024 senza trasparenza,
-splash crema con marchio).
-
-**Limite onesto**: su Linux non esiste Xcode. L'IPA firmato e la
-pubblicazione App Store richiedono obbligatoriamente un **Mac con
-Xcode** e un account **Apple Developer** a pagamento. Qui il progetto
-è pronto e sincronizzato; sul Mac: `npm install && npm run cap:sync`,
-poi `npm run ios:open`, selezionare il team di firma e Archive.
-
-## Desktop EXE (Windows) e Linux
-
-```bash
-npm run desktop:dev        # avvia l'app desktop in locale
+npm run dev              # anteprima web in sviluppo
+npm test                 # test logica (node:test): 12 test
+npm run typecheck        # tsc --noEmit
+npm run build            # build produzione in dist/
+npm run icons            # rigenera icone/splash dal marchio FDC
+npm run cap:sync         # build + copia in android/ e ios/
+npm run desktop:dev      # app desktop in locale
 npm run desktop:pack:win   # release/Festival Creattivita-win32-x64.zip
 npm run desktop:pack:linux # release/Festival Creattivita-linux-x64.zip
+npm run desktop:pack:mac   # release/Festival Creattivita-darwin-x64.zip (.app)
+npm run desktop:pack:all   # tutti e tre
 ```
 
-Il pacchetto Windows contiene `Festival Creattivita.exe` portatile
-(Electron ufficiale scaricato da GitHub, app in `resources/app`),
-senza bisogno di Wine. **Non è firmato**: Windows SmartScreen può
-chiedere conferma al primo avvio. Firma Authenticode e installer
-NSIS richiedono un certificato personale (e per NSIS, Wine o una
-macchina Windows). L'icona FDC `icon.ico` è inclusa nel pacchetto;
-l'icona incorporata nell'.exe resta quella Electron finché non si
-usa uno strumento di resource editing/firma su Windows.
+## Piattaforme: stato reale e limiti onesti
 
-## Icone
+Verifiche in questa VM Linux (19 dicembre 2026 sera): Node 24.22.1,
+npm 10.9.4, Python 3.12, Xvfb presente; **assenti Java, Android SDK,
+Xcode, Wine**.
 
-`npm run icons` rigenera da `resources/icon-source-1024.png`
-(marchio FDC app): icone web/PWA 64–1024 e maskable, `resources/icon.ico`
-multi-misura, mipmap Android mdpi–xxxhdpi + adaptive foreground,
-AppIcon iOS 1024, splash Android/iOS crema con marchio.
-Le versioni monocromatiche ufficiali sono in `resources/icon-mono-*.png`.
+- **Android** (`android/`, Capacitor, minSdk 26, target/compileSdk 37,
+  permesso solo `INTERNET`, icone/splash FDC): `cap sync` OK, `cap doctor`
+  "Android looking great". **APK/AAB non compilati qui** (niente Java/SDK):
+  servono Android Studio sul computer di Manuel, poi
+  `npm install && npm run cap:sync && npm run android:open`;
+  firma Play Store con keystore personale fuori dal repo + account
+  Google Play. Senza firma solo APK debug.
+- **iOS** (`ios/`, Xcode, deployment target iOS 16, AppIcon 1024 senza
+  trasparenza, splash crema): `cap sync` OK, `cap doctor` segnala solo
+  "Xcode is not installed" (atteso su Linux). **IPA firmato e App Store
+  richiedono Mac con Xcode + account Apple Developer a pagamento**:
+  sul Mac `npm install && npm run cap:sync && npm run ios:open`,
+  team di firma, Archive.
+- **Windows**: zip portatile con `Festival Creattivita.exe` (Electron
+  ufficiale, verificato `PE32+ GUI x86-64`), **non firmato**:
+  SmartScreen può chiedere conferma. Firma Authenticode = certificato
+  personale; installer NSIS richiede Wine o macchina Windows.
+  Icona FDC `icon.ico` inclusa; icona incorporata nell'.exe resta
+  Electron finché non si usa resource editing/firma su Windows.
+- **Linux**: zip con eseguibile ELF x86-64; smoke test Electron con
+  display virtuale Xvfb OK (app aperta fino a timeout, solo avvisi D-Bus).
+- **macOS**: zip con `Festival Creattivita.app` (Electron darwin x64,
+  verificato Mach-O, app in `Contents/Resources/app`), **non firmata e
+  non notarizzata**: Gatekeeper può bloccarla (tasto destro → Apri per
+  prova locale). Firma/notarizzazione/distribuzione richiedono Mac +
+  Apple Developer ID. Build Intel x64 (su Apple Silicon gira via Rosetta).
+- **Web/PWA**: `dist/` servita in locale, index/JS/font HTTP 200.
+  Bundle JS ~534 kB (gzip ~349 kB): contiene i 14 loghi sponsor e il
+  logo FDC come data URI per funzionare offline e sopravvivere al push
+  GitHub solo-testo.
 
-## Verifiche eseguite in questa VM (13 dicembre 2026)
+## Verifiche eseguite (19 dicembre 2026 sera)
 
-Toolchain presente: Node 24.22.1, npm 10.9.4, Python 3.12.
-Assenti: Java, Android SDK/Gradle, Flutter, Rust/Tauri, Wine, Xcode.
-
-- `npm install`: OK dopo aver rimosso `@electron/packager`
-  (errore `EPERM chown` nel suo pacchetto di firma Windows in questa
-  VM; sostituito dallo script `scripts/pack-desktop.py`).
 - `npm run typecheck`: OK, nessun errore.
-- `npm test`: **8/8 test passati** (età 10–14, max 3 partecipanti,
-  decremento posti, niente overbooking, niente laboratori passati,
-  annullamento che libera i posti, filtri, date 2027).
-- `npm run build`: OK, `dist/index.html` 0,86 kB, JS 55,24 kB
-  (gzip 19,96 kB), CSS 7,60 kB.
-- Anteprima `dist/` servita in locale: index, JS e icona HTTP 200.
-- `npx cap add android` e `npx cap add ios`: OK; `npx cap sync`: OK;
-  `npx cap doctor`: dipendenze Capacitor 9.2.0 allineate, segnala
-  solo "Xcode is not installed" (atteso su Linux).
-- Icone e splash generati per web, Android, iOS e Windows.
-- `npm run desktop:pack:win`: OK,
-  `release/Festival Creattivita-win32-x64.zip` (153 MB, 91 file),
-  eseguibile verificato come `PE32+ executable (GUI) x86-64, for
-  MS Windows`, app presente in `resources/app`. Non eseguito su
-  Windows vero e non firmato.
-- Smoke test desktop Linux con display virtuale (Xvfb): l'app
-  Electron si apre e resta in esecuzione fino al timeout di prova
-  (solo avvisi D-Bus dell'ambiente senza sessione grafica).
+- `npm test`: **12/12** (età 10–14, max 3, decremento posti, niente
+  overbooking/passati, annullamento con tetto capienza, filtri, date
+  2027, lista d'attesa solo a pieno, consenso 6 mesi/scadenza,
+  password/email/OTP/hash demo, sponsor 14 loghi + 2 senza).
+- `npm run build`: OK (`dist/index.html` 2,09 kB, JS 533,80 kB,
+  CSS 28,36 kB). Avvisi Vite attesi: font in `public/fonts/` risolti a
+  runtime, chunk >500 kB per i loghi data URI.
+- Smoke web locale: contenuti chiave presenti nel bundle (hero, popup
+  Prenota, banner cookie, privacy, 404, Classical vibes 2, percorso).
+- `npx cap sync`: OK Android + iOS; `npx cap doctor`: dipendenze
+  Capacitor 9.2.0 allineate, solo Xcode assente.
+- Pacchetti desktop Win/Linux/macOS prodotti e verificati come sopra;
+  smoke Electron Linux Xvfb OK. Nessuna prova su dispositivi veri
+  (telefono Android/iPhone, Windows, Mac): da fare con Manuel.
 
-## Errori trovati e corretti durante la preparazione
+## GitHub
 
-1. `npm install` falliva con `EPERM: operation not permitted, chown`
-   nel pacchetto `@electron/windows-sign` (dipendenza di
-   `@electron/packager`): rimosso il packager, pacchetto desktop
-   prodotto con script proprio trasparente.
-2. `node --test tests/` trattava la cartella come modulo: comando
-   corretto in `node --test "tests/*.test.ts"`.
-3. Messaggio di conferma prenotazione non visibile dopo il passaggio
-   alla scheda Prenotazioni: ora mostrato sopra l'elenco.
-4. Icone adaptive Android: rimossi i vettori default Capacitor non
-   referenziati, foreground FDC e sfondo crema collegati in
-   `mipmap-anydpi-v26/ic_launcher*.xml`.
+Repo pubblico `manueee123456-ctrl/festivalcreattivita-app`, branch
+`main`, `app/android`, `app/ios`, `app/desktop` dalla stessa base
+condivisa. Push snapshot **solo testo UTF-8**: esclusi binari
+(mp3, png, webp, woff2, jar, zip, dist/, release/, node_modules/),
+segreti e sync record (fuori dai sorgenti). Da caricare via GitHub web
+o rigenerare con `npm run icons` / `npm run cap:sync` / download font:
+icone/splash, `gradle-wrapper.jar`, mp3, font Anton/Archivo.
+Senza i font l'app usa il fallback tipografico di sistema e resta
+leggibile; senza mp3 la musica segnala "non disponibile".
 
 ## Cosa manca / prossimi passi
 
-1. **Sito live**: sbloccare Netlify (crediti, 5 env, mp3 e binari
-   logo via GitHub web, migration `0003`), poi impostare
-   `VITE_API_BASE_URL` e collegare login OTP + prenotazioni reali.
-2. **Android**: compilare APK/AAB con Android Studio, keystore e
-   account Google Play di Manuel.
-3. **iOS**: Mac con Xcode + Apple Developer per firma e App Store.
-4. **Desktop**: firma Authenticode per evitare SmartScreen;
-   eventuale installer NSIS.
-5. Prove su dispositivi veri (telefono Android/iPhone, Windows):
-   qui la verifica è build, test automatici e anteprima web locale.
-6. Nessun push GitHub e nessuna pubblicazione store sono stati fatti.
+1. **Sito live**: sbloccare Netlify (crediti, variabili env, mp3/binari
+   via GitHub web), poi impostare `VITE_API_BASE_URL` e provare
+   login OTP + prenotazioni reali end-to-end.
+2. **Dati legali reali** per privacy/cookie (placeholder in app/sito).
+3. **Android**: APK/AAB con Android Studio + keystore + Play Console.
+4. **iOS/macOS**: Mac + Xcode + Apple Developer per firma,
+   notarizzazione e store.
+5. **Windows**: firma Authenticode per evitare SmartScreen.
+6. Prove su dispositivi veri e screenshot mobile/desktop da confrontare
+   col sito prima di dire "identiche" a Manuel.

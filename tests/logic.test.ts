@@ -1,12 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DEMO_WORKSHOPS } from "../src/data.ts";
+import { DEMO_WORKSHOPS, SPONSORS } from "../src/data.ts";
 import {
   bookLocally,
   cancelLocally,
   filterWorkshops,
+  demoPasswordHash,
+  joinWaitlistLocally,
   makeBookingCode,
+  makeConsent,
+  parseConsent,
+  validateEmail,
+  validateOtpCode,
   validateParticipants,
+  validatePassword,
 } from "../src/logic.ts";
 
 const NOW = new Date("2027-08-01T10:00:00+02:00");
@@ -66,4 +73,49 @@ test("date demo tutte 2-4 settembre 2027", () => {
   for (const w of DEMO_WORKSHOPS) {
     assert.match(w.dataOra, /^2027-09-0[234]T/);
   }
+});
+
+test("lista d'attesa solo a posti esauriti, età 10-14", () => {
+  const liberi = joinWaitlistLocally(DEMO_WORKSHOPS, [], 1, ok[0], NOW);
+  assert.ok("error" in liberi && /posti liberi/.test(liberi.error));
+  const pieni = DEMO_WORKSHOPS.map((w) => (w.id === 1 ? { ...w, postiDisponibili: 0 } : w));
+  const r = joinWaitlistLocally(pieni, [], 1, ok[0], NOW);
+  assert.ok(!("error" in r));
+  if (!("error" in r)) assert.equal(r.entry.participant.age, 12);
+  const bad = joinWaitlistLocally(pieni, [], 1, { ...ok[0], age: 9 }, NOW);
+  assert.ok("error" in bad);
+});
+
+test("consenso cookie: granulare, ricordato 6 mesi, scaduto = null", () => {
+  const now = new Date("2026-12-19T20:00:00+01:00");
+  const c = makeConsent({ funzionalita: false }, now);
+  assert.equal(c.scelte.funzionalita, false);
+  assert.ok(new Date(c.scadenza).getTime() >= new Date("2027-06-19T20:00:00+02:00").getTime() - 86400000);
+  assert.deepEqual(parseConsent(JSON.stringify(c), now)?.scelte, { funzionalita: false });
+  assert.equal(parseConsent(JSON.stringify(c), new Date("2027-07-01T00:00:00+02:00")), null);
+  assert.equal(parseConsent("non-json", now), null);
+  assert.equal(parseConsent(null, now), null);
+});
+
+test("account genitore: password, email, OTP, hash demo non in chiaro", () => {
+  assert.equal(validatePassword("Festival1!"), null);
+  assert.match(validatePassword("corta1!") ?? "", /8 caratteri/);
+  assert.match(validatePassword("festival1!") ?? "", /maiuscola/);
+  assert.match(validatePassword("Festival!") ?? "", /numero/);
+  assert.match(validatePassword("Festival1") ?? "", /speciale/);
+  assert.equal(validateEmail("genitore@email.it"), null);
+  assert.ok(validateEmail("non-una-email"));
+  assert.equal(validateOtpCode("123456"), null);
+  assert.ok(validateOtpCode("12345"));
+  const h = demoPasswordHash("Genitore@email.it", "Festival1!");
+  assert.ok(!h.includes("Festival1!"));
+  assert.equal(h, demoPasswordHash("genitore@email.it", "Festival1!"));
+  assert.notEqual(h, demoPasswordHash("genitore@email.it", "Altra1!pass"));
+});
+
+test("sponsor: 14 loghi veri + 2 patrocini senza logo, nomi visibili", () => {
+  assert.equal(SPONSORS.length, 16);
+  assert.equal(SPONSORS.filter((s) => s.logo).length, 14);
+  assert.equal(SPONSORS.filter((s) => !s.logo).length, 2);
+  assert.ok(SPONSORS.every((s) => s.nome.length > 2 && s.descrizione.length > 10));
 });

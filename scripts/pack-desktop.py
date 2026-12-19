@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Pacchetto desktop portatile (Windows .exe / Linux) senza Wine.
+"""Pacchetto desktop portatile (Windows .exe / Linux / macOS .app) senza Wine.
 
 Scarica la build ufficiale Electron per la piattaforma, inserisce l'app
 (dist + electron/main.cjs) in resources/app e produce uno zip in release/.
 L'eseguibile Windows non è firmato: SmartScreen può chiedere conferma.
 La firma Authenticode richiede un certificato di Manuel.
+Il pacchetto macOS è una .app non firmata e non notarizzata: Gatekeeper
+può bloccarla; firma/notarizzazione richiedono Mac + Apple Developer.
 """
 import json
 import shutil
@@ -24,8 +26,8 @@ def electron_version() -> str:
 
 def main() -> None:
     platform = sys.argv[1] if len(sys.argv) > 1 else "win32"
-    if platform not in {"win32", "linux"}:
-        raise SystemExit("Uso: pack-desktop.py win32|linux")
+    if platform not in {"win32", "linux", "darwin"}:
+        raise SystemExit("Uso: pack-desktop.py win32|linux|darwin")
     version = electron_version()
     cache = ROOT / "release" / ".cache"
     cache.mkdir(parents=True, exist_ok=True)
@@ -44,13 +46,20 @@ def main() -> None:
     with zipfile.ZipFile(archive) as zf:
         zf.extractall(out_dir)
 
-    exe = out_dir / ("electron.exe" if platform == "win32" else "electron")
-    target = out_dir / (f"{APP_NAME}.exe" if platform == "win32" else APP_NAME)
-    exe.rename(target)
-    if platform == "linux":
-        target.chmod(0o755)
-
-    app_dir = out_dir / "resources" / "app"
+    if platform == "darwin":
+        # Electron macOS: Electron.app -> "Festival Creattivita.app",
+        # app in Contents/Resources/app. Non firmata/non notarizzata.
+        electron_app = out_dir / "Electron.app"
+        target = out_dir / f"{APP_NAME}.app"
+        electron_app.rename(target)
+        app_dir = target / "Contents" / "Resources" / "app"
+    else:
+        exe = out_dir / ("electron.exe" if platform == "win32" else "electron")
+        target = out_dir / (f"{APP_NAME}.exe" if platform == "win32" else APP_NAME)
+        exe.rename(target)
+        if platform == "linux":
+            target.chmod(0o755)
+        app_dir = out_dir / "resources" / "app"
     app_dir.mkdir(parents=True, exist_ok=True)
     shutil.copytree(ROOT / "dist", app_dir / "dist")
     shutil.copytree(ROOT / "electron", app_dir / "electron")
@@ -61,7 +70,7 @@ def main() -> None:
         json.dumps(
             {
                 "name": "festival-creattivita-app",
-                "version": "0.1.0",
+                "version": "0.2.0",
                 "main": "electron/main.cjs",
             },
             indent=2,
