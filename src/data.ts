@@ -20,7 +20,7 @@ export interface Place {
 
 /** Laboratori di esempio 2–4 settembre 2027, allineati al seed del sito. */
 export const DEMO_WORKSHOPS: Workshop[] = [
-  { id: 1, titolo: "Mosaico: la mia tessera di Miramare", descrizione: "Creiamo insieme un mosaico collettivo con tessere colorate: ogni partecipante realizza la propria tessera e la unisce a quelle degli altri.", categoria: "Arte e Artigianato", luogo: "Parco Spina Verde", dataOra: "2027-09-02T10:00:00+02:00", postiTotali: 20, postiDisponibili: 20 },
+  { id: 1, titolo: "Mosaico: la mia tessera di Miramare", descrizione: "Creiamo insieme un mosaico collettivo con tessere colorate: ogni partecipante realizza la propria tessera e la unisce a quelle degli altri. Un'opera da zero, come gli antichi artigiani.", categoria: "Arte e Artigianato", luogo: "Parco Spina Verde", dataOra: "2027-09-02T10:00:00+02:00", postiTotali: 20, postiDisponibili: 20 },
   { id: 2, titolo: "Antichi mestieri: il vasaio", descrizione: "Mani in argilla con un artigiano locale: tornio, forme e decorazioni. Ogni ragazzo porta a casa il proprio manufatto.", categoria: "Arte e Artigianato", luogo: "Scuola Agostino Di Duccio (Viale Parigi)", dataOra: "2027-09-02T15:00:00+02:00", postiTotali: 16, postiDisponibili: 16 },
   { id: 3, titolo: "Esploratori del verde: il Parco Spina Verde", descrizione: "Esplorazione guidata del parco: piante, insetti e tracce degli animali. Impariamo a leggere il territorio osservandolo da vicino.", categoria: "Natura e Ambiente", luogo: "Parco Spina Verde", dataOra: "2027-09-02T10:30:00+02:00", postiTotali: 25, postiDisponibili: 25 },
   { id: 4, titolo: "Orto in cassetta: seminiamo insieme", descrizione: "Ecologia pratica: seminiamo ortaggi e aromatiche in una cassetta di legno da portare a casa e curare.", categoria: "Natura e Ambiente", luogo: "Parco Spina Verde", dataOra: "2027-09-03T10:00:00+02:00", postiTotali: 20, postiDisponibili: 20 },
@@ -41,24 +41,64 @@ export const PLACES: Place[] = [
   { nome: "Spiaggia di Rimini Terme", indirizzo: "Viale Principe di Piemonte 56, 47924 Rimini (Miramare)", descrizione: "Cinema sotto le stelle sulla spiaggia.", lat: 44.02717, lon: 12.62797, daStazione: "Circa 17 minuti a piedi da Miramare Station (Metromare)." },
 ];
 
-export const SPONSORS: string[] = [
-  "Comune di Rimini",
-  "Confartigianato Imprese Rimini",
-  "Forum deliberativi di quartiere",
-  "CiViVo",
-  "La Rete della Salute · Rimini",
-  "Movimento Centrale Danza & Teatro",
-  "Rimini Rugby",
-  "LSDF – Libera Società Del Frisbee",
-  "Anthea",
-  "Puro Grano – Cucina Romagnola",
-  "Lady Camelot",
-  "Bar Pino",
-  "Merceria Adriana",
-  "Associazione L'Incontro",
-  "Istituto Comprensivo",
-  "Scuola Agostino Di Duccio",
+export interface Sponsor { nome: string; tipo: "patrocinio" | "sponsor"; descrizione: string; logo?: string; }
+/** 14 loghi veri (data URI in sponsor-logos-data.ts, come nel sito) + 2 patrocini senza logo. */
+export const SPONSORS: Sponsor[] = [
+  { nome: "Comune di Rimini", tipo: "patrocinio", descrizione: "Patrocinio del Comune di Rimini per il festival diffuso a Miramare.", logo: "/sponsor-logos/comune-rimini.webp" },
+  { nome: "Confartigianato Imprese Rimini", tipo: "patrocinio", descrizione: "Patrocinio per i laboratori artigianali: gli artigiani del territorio insegnano ai ragazzi i mestieri e il saper fare.", logo: "/sponsor-logos/confartigianato-rimini.webp" },
+  { nome: "Istituto Comprensivo", tipo: "patrocinio", descrizione: "Patrocinio dell'Istituto Comprensivo di Miramare." },
+  { nome: "Scuola Agostino Di Duccio", tipo: "patrocinio", descrizione: "Scuola Secondaria di 1° grado: sede operativa e accoglienza del festival." },
+  { nome: "Forum deliberativi di quartiere", tipo: "sponsor", descrizione: "I forum deliberativi di quartiere: i cittadini che partecipano e sostengono il festival.", logo: "/sponsor-logos/forum-quartiere.webp" },
+  { nome: "CiViVo", tipo: "sponsor", descrizione: "CiViVo: i volontari civici che organizzano il festival insieme alla scuola.", logo: "/sponsor-logos/civivo.webp" },
+  { nome: "La Rete della Salute · Rimini", tipo: "sponsor", descrizione: "La Rete della Salute di Rimini: realtà del territorio a sostegno delle famiglie e del benessere.", logo: "/sponsor-logos/rete-della-salute.webp" },
+  { nome: "Movimento Centrale Danza & Teatro", tipo: "sponsor", descrizione: "Movimento Centrale Danza & Teatro: guida il Flash Mob per la Pace e i laboratori di teatro e movimento.", logo: "/sponsor-logos/movimento-centrale-danza-teatro.webp" },
+  { nome: "Rimini Rugby", tipo: "sponsor", descrizione: "Rimini Rugby: lo sport e il gioco di squadra tra i laboratori del festival.", logo: "/sponsor-logos/rimini-rugby.webp" },
+  { nome: "LSDF – Libera Società Del Frisbee", tipo: "sponsor", descrizione: "LSDF – Libera Società Del Frisbee: il frisbee e i giochi all'aria aperta nel parco.", logo: "/sponsor-logos/lsdf-frisbee.webp" },
+  { nome: "Anthea", tipo: "sponsor", descrizione: "Anthea: realtà del territorio che sostiene il festival e le attività per i ragazzi.", logo: "/sponsor-logos/anthea.webp" },
+  { nome: "Puro Grano – Cucina Romagnola", tipo: "sponsor", descrizione: "Puro Grano – Cucina Romagnola: la cucina romagnola e i sapori del territorio.", logo: "/sponsor-logos/puro-grano.webp" },
+  { nome: "Lady Camelot", tipo: "sponsor", descrizione: "Lady Camelot: realtà locale che sostiene il festival.", logo: "/sponsor-logos/lady-camelot.webp" },
+  { nome: "Bar Pino", tipo: "sponsor", descrizione: "Bar Pino: realtà locale che sostiene il festival.", logo: "/sponsor-logos/bar-pino.webp" },
+  { nome: "Merceria Adriana", tipo: "sponsor", descrizione: "Merceria Adriana: realtà locale che sostiene il festival.", logo: "/sponsor-logos/merceria-adriana.webp" },
+  { nome: "Associazione L'Incontro", tipo: "sponsor", descrizione: "Associazione L'Incontro: associazione del territorio che sostiene il festival e le famiglie.", logo: "/sponsor-logos/associazione-incontro.webp" },
 ];
+
+export const AREE = [
+  { titolo: "Arte e Artigianato", testo: "Mosaico, antichi mestieri, creazione da zero con artigiani locali: si esce con qualcosa fatto da te.", colore: "danger" },
+  { titolo: "Natura e Ambiente", testo: "Ecologia, esplorazione del territorio e attività nel verde del Parco Spina Verde.", colore: "foglia" },
+  { titolo: "Cucina", testo: "Laboratori “mani in pasta”: si impasta, si assaggia, si impara.", colore: "sole" },
+  { titolo: "Teatro e Narrazione", testo: "Espressione creativa, improvvisazione e lavoro di gruppo.", colore: "mare" },
+  { titolo: "Sport e Movimento", testo: "Giochi all'aperto, orienteering e attività motorie in parco.", colore: "turchese" },
+] as const;
+
+export const ORGANIZZATORI = [
+  { nome: "Ci.Vi.Vo. Creattività", ruolo: "Volontari civici", colore: "danger" },
+  { nome: "Scuola Agostino Di Duccio", ruolo: "Scuola secondaria di 1° grado", colore: "mare" },
+  { nome: "Istituto Comprensivo", ruolo: "Rete delle scuole del quartiere", colore: "turchese" },
+  { nome: "Comune di Rimini", ruolo: "Comune", colore: "foglia" },
+  { nome: "Artigiani locali", ruolo: "Artigiani e realtà locali", colore: "sole" },
+] as const;
+
+/** Percorso scuola → parco → mare, tempi a piedi da Metromare Miramare (come nel sito). */
+export const PERCORSO = [
+  { nome: "Metromare Miramare", tempo: "Partenza", nota: "Fermata del Metromare Rimini–Riccione: scendi qui e il festival è a piedi.", colore: "mare" },
+  { nome: "Scuola Agostino Di Duccio", tempo: "~7 min a piedi", nota: "Viale Parigi. Base operativa e accoglienza: qui si ribalta la scuola.", colore: "corallo" },
+  { nome: "Parco Spina Verde", tempo: "~7 min a piedi", nota: "Il cuore dei laboratori pratici all'aperto, tra gli alberi del quartiere.", colore: "foglia" },
+  { nome: "Parco del Mare", tempo: "~15 min a piedi", nota: "Lungomare Guido Spadazzi. Eventi conclusivi e appuntamenti serali, fronte mare.", colore: "turchese" },
+  { nome: "Rimini Terme", tempo: "~17 min a piedi", nota: "In fondo al lungomare di Miramare: il percorso finisce dove comincia la spiaggia.", colore: "sole" },
+] as const;
+
+export const ANNUNCI = [
+  { badge: "Info", titolo: "Benvenuti a Creattività 2027!", testo: "Dal 2 al 4 settembre 2027 Miramare si riempie di laboratori gratuiti per ragazze e ragazzi dai 10 ai 14 anni e per tutta la famiglia. Sfoglia i laboratori, prenota il tuo posto e preparati a sporcarti le mani: imparare facendo, creare insieme." },
+] as const;
+
+export const FAQ = [
+  { domanda: "Il festival è gratuito?", risposta: "Sì: laboratori ed eventi sono gratuiti. I posti sono limitati, quindi prenota i laboratori che ti piacciono." },
+  { domanda: "Per chi è Creattività?", risposta: "Per ragazze e ragazzi dai 10 ai 14 anni e per tutta la famiglia, a Miramare (Rimini), dal 2 al 4 settembre 2027." },
+  { domanda: "Chi crea l'account per prenotare?", risposta: "Un genitore o chi ha la responsabilità genitoriale (o un maggiorenne autorizzato): in Italia l'età per il consenso digitale autonomo è 14 anni. L'account è del genitore, che prenota per i ragazzi." },
+  { domanda: "Quanti partecipanti posso prenotare?", risposta: "Fino a 3 partecipanti alla volta per laboratorio, con nome, cognome ed età da menù (solo 10–14 anni). Le info in più sono facoltative." },
+  { domanda: "Cosa succede se un laboratorio è esaurito?", risposta: "Puoi iscriverti alla lista d'attesa dal tasto Prenota di quel laboratorio: se si libera un posto, gli organizzatori ti avvisano." },
+  { domanda: "Come arrivo al festival?", risposta: "Con il Metromare scendi a Miramare Station: scuola e parco sono a circa 7 minuti a piedi, il Parco del Mare a circa 15, Rimini Terme a circa 17." },
+] as const;
 
 export const CATEGORIES = [
   "Tutte",

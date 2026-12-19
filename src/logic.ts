@@ -167,3 +167,109 @@ export function formatDateTime(iso: string): string {
     timeZone: "Europe/Rome",
   }).format(d);
 }
+
+/* ---------- Lista d'attesa (come nel sito: solo a posti esauriti) ---------- */
+export interface WaitlistEntry {
+  id: string;
+  workshopId: number;
+  workshopTitle: string;
+  dataOra: string;
+  luogo: string;
+  participant: Participant;
+  createdAt: string;
+  origin: "demo-locale" | "api";
+}
+
+export function joinWaitlistLocally(
+  workshops: Workshop[],
+  waitlist: WaitlistEntry[],
+  workshopId: number,
+  participant: Participant,
+  now: Date = new Date(),
+): { waitlist: WaitlistEntry[]; entry: WaitlistEntry } | { error: string } {
+  const invalid = validateParticipants([participant]);
+  if (invalid) return { error: invalid };
+  const workshop = workshops.find((w) => w.id === workshopId);
+  if (!workshop) return { error: "Laboratorio non trovato." };
+  if (new Date(workshop.dataOra).getTime() <= now.getTime()) {
+    return { error: "Questo laboratorio è già passato: non si può più prenotare." };
+  }
+  if (workshop.postiDisponibili > 0) {
+    return { error: "Ci sono ancora posti liberi: prenota direttamente, senza lista d'attesa." };
+  }
+  const entry: WaitlistEntry = {
+    id: `${now.getTime()}-attesa-${workshopId}`,
+    workshopId,
+    workshopTitle: workshop.titolo,
+    dataOra: workshop.dataOra,
+    luogo: workshop.luogo,
+    participant: {
+      firstName: participant.firstName.trim(),
+      lastName: participant.lastName.trim(),
+      age: participant.age,
+      extraInfo: participant.extraInfo?.trim() || undefined,
+    },
+    createdAt: now.toISOString(),
+    origin: "demo-locale",
+  };
+  return { waitlist: [entry, ...waitlist], entry };
+}
+
+/* ---------- Consenso cookie (Garante 10/06/2021, come nel sito) ---------- */
+export const CONSENT_KEY = "creattivita_consenso_v1";
+export const CONSENT_VALID_MONTHS = 6;
+export interface ConsentChoices { funzionalita: boolean }
+export interface StoredConsent { v: 1; scelte: ConsentChoices; data: string; scadenza: string }
+
+export function makeConsent(scelte: ConsentChoices, now: Date = new Date()): StoredConsent {
+  const scadenza = new Date(now);
+  scadenza.setMonth(scadenza.getMonth() + CONSENT_VALID_MONTHS);
+  return { v: 1, scelte: { funzionalita: scelte.funzionalita === true }, data: now.toISOString(), scadenza: scadenza.toISOString() };
+}
+
+/** Consenso valido solo se presente, v1 e non scaduto (≥6 mesi ricordato). */
+export function parseConsent(raw: string | null, now: Date = new Date()): StoredConsent | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as StoredConsent;
+    if (!parsed || parsed.v !== 1 || !parsed.scadenza || typeof parsed.scelte?.funzionalita !== "boolean") return null;
+    if (new Date(parsed.scadenza).getTime() < now.getTime()) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+/* ---------- Account genitore: validazioni condivise sito/app ---------- */
+export function validatePassword(password: string): string | null {
+  if (password.length < 8) return "La password deve avere almeno 8 caratteri.";
+  if (!/[A-ZÀ-Þ]/.test(password)) return "La password deve contenere una maiuscola.";
+  if (!/\d/.test(password)) return "La password deve contenere un numero.";
+  if (!/[^A-Za-zÀ-ÿ0-9]/.test(password)) return "La password deve contenere un carattere speciale.";
+  return null;
+}
+
+export function validateEmail(email: string): string | null {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) ? null : "Scrivi un indirizzo email valido.";
+}
+
+export function validateOtpCode(code: string): string | null {
+  return /^\d{6}$/.test(code) ? null : "Il codice di verifica è di 6 cifre.";
+}
+
+/**
+ * Hash demo locale NON crittografico (djb2 salato con email): serve solo a
+ * non salvare la password in chiaro sul dispositivo in modalità demo.
+ * L'account vero vive sul sito (bcrypt + OTP email via Brevo).
+ */
+export function demoPasswordHash(email: string, password: string): string {
+  const input = `${email.trim().toLowerCase()}::${password}::creattivita-demo`;
+  let h1 = 5381;
+  let h2 = 52711;
+  for (let i = 0; i < input.length; i += 1) {
+    h1 = ((h1 << 5) + h1 + input.charCodeAt(i)) >>> 0;
+    h2 = ((h2 << 5) + h2) ^ input.charCodeAt(i);
+    h2 >>>= 0;
+  }
+  return `demo-${h1.toString(16)}-${h2.toString(16)}`;
+}
